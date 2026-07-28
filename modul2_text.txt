@@ -1,0 +1,109 @@
+Modul Pertemuan 2: Database MySQL dan Pemodelan Data (Tema Jasa Aplikasi)
+
+Langkah 1: Membuat Database di Laragon
+Karena kita beralih menggunakan MySQL (standar industri sesungguhnya), kita harus
+membuat wadah database-nya terlebih dahulu sebelum menghubungkannya ke Laravel.
+1. Buka aplikasi Laragon.
+2. Klik tombol Start All (pastikan Apache/Nginx dan MySQL berjalan, ditandai dengan
+munculnya angka port).
+3. Klik tombol Database di aplikasi Laragon. Ini akan membuka program bernama
+HeidiSQL (aplikasi bawaan Laragon untuk mengelola database secara visual).
+4. Klik tombol Open (atau Buka) pada jendela sesi awal HeidiSQL.
+5. Di area sebelah kiri (yang berisi daftar database), klik kanan pada area kosong, pilih
+Create new > Database.
+
+6. Beri nama database tersebut: db_jasa_aplikasi
+7. Klik OK. Biarkan aplikasi HeidiSQL ini tetap terbuka.
+Langkah 2: Menghubungkan Laravel ke Database
+Sekarang kita harus memberi tahu proyek Laravel kita di mana letak database yang baru saja
+dibuat.
+1. Buka proyek workshop-skpi Anda di Visual Studio Code.
+
+2. Cari file bernama .env di deretan file paling luar (jangan tertukar dengan .env.example).
+(Penjelasan: File .env adalah brankas rahasia aplikasi Anda. Konfigurasi password,
+database, dan pengaturan server disimpan di sini).
+3. Buka file .env dan cari baris yang mengatur database (biasanya di baris ke-11). Ubah
+pengaturannya menjadi persis seperti ini:
+
+(Catatan: Pastikan tanda # sudah dihapus, DB_PASSWORD memang dibiarkan kosong
+karena itu adalah pengaturan bawaan dari Laragon).
+4. Simpan file tersebut (Ctrl + S).
+
+Langkah 3: Membuat Model dan Migration (Entitas "Layanan")
+Karena tema kita adalah Jasa Pembuatan Aplikasi, kita akan membuat fitur untuk mengelola
+daftar Layanan (Services) yang ditawarkan (misalnya: Jasa Web Company Profile, Jasa Aplikasi
+Android, dll).
+Di Laravel, kita tidak membuat tabel langsung di HeidiSQL, melainkan menggunakan kode PHP
+(Migration) agar struktur database bisa dilacak dan dikerjakan bersama tim.
+1. Buka Terminal Laragon, pastikan Anda berada di dalam folder proyek (workshop-skpi).
+2. Jalankan perintah ajaib Artisan ini:
+php artisan make:model Service -m
+Penjelasan Detail:
+•
+
+make:model Service = Kita membuat kerangka logika (Model) bernama Service
+(gunakan bahasa Inggris dan huruf kapital di awal untuk mengikuti standar Laravel).
+
+•
+
+-m = Ini adalah shortcut untuk sekaligus membuatkan file Migration (pencetak tabel).
+
+Langkah 4: Merancang Struktur Tabel Layanan
+1. Di Visual Studio Code, buka folder database/migrations/.
+2. Cari file yang baru saja terbuat. Namanya akan berawalan tanggal hari ini dan diakhiri
+dengan
+_create_services_table.php
+(misal:
+2026_07_26_100000_create_services_table.php).
+3. Buka file tersebut, dan fokus pada bagian public function up(). Di sinilah kita
+mendefinisikan kolom apa saja yang ada di tabel layanan. Ubah kodenya menjadi
+seperti ini:
+
+4. Simpan file tersebut.
+
+Langkah 5: Mengeksekusi Migration ke MySQL
+Kolom sudah dirancang di VS Code, sekarang saatnya mengirim rancangan tersebut ke
+database MySQL sungguhan.
+1. Buka kembali Terminal Laragon.
+2. Jalankan perintah ini:
+php artisan migrate
+•
+•
+
+Terminal akan menampilkan tulisan hijau Running migrations... yang menandakan
+tabel berhasil dibuat.
+Pembuktian: Buka kembali aplikasi HeidiSQL. Klik refresh (tombol panah melingkar
+atau tekan F5), buka db_jasa_aplikasi, dan Anda akan melihat tabel services sudah
+terbuat secara otomatis dengan kolom-kolom yang tepat!
+
+Langkah 6: Membuat Seeder (Data Contoh Layanan)
+Daripada mengetik data satu per satu di database untuk keperluan pengetesan, kita akan
+menyuruh Laravel mengisikan data contoh secara otomatis menggunakan Seeder.
+1. Di terminal, buat file Seeder dengan perintah:
+php artisan make:seeder ServiceSeeder
+•
+•
+•
+
+Buka folder database/seeders/ di VS Code, dan buka file ServiceSeeder.php.
+Tambahkan use Illuminate\Support\Facades\DB;
+Di dalam public function run(), masukkan kode untuk membuat data layanan
+contoh ini:
+
+•
+•
+
+Simpan file ServiceSeeder.php.
+Buka file DatabaseSeeder.php (masih di folder yang sama) untuk mendaftarkan
+Seeder kita. Ubah kodenya menjadi:
+
+•
+
+Terakhir, kembali ke Terminal Laragon, dan jalankan perintah ini untuk
+memasukkan data ke database:
+php artisan db:seed
+
+Silakan cek kembali HeidiSQL Anda, klik tabel services, lalu klik tab Data. Anda akan melihat
+tiga data layanan jasa pembuatan aplikasi sudah berhasil masuk ke dalam sistem.
+
+
