@@ -1,0 +1,120 @@
+DAY 1
+1- Install XAMPP:
+- rubah konfigurasi file php.ini 
+- uncomment extension zip dan int 
+
+2- Install composer 
+- Pada saat instalasi jangan lupa checklist "add this PHP to your path" 
+- masuk command prompt (cmd) dan cek hasil instalasinya dengan perintah "composer -v" kemudian tekan enter
+
+3- Memulai Project Laravel
+- Masuk CMD buat folder project (sesuaikan pathnya) dengan perintah "mkdir nama_project" tekan enter 
+- masuk kefolder project yang telah dibuat tadi dengan perintah "cd nama_folder_project" tekan enter
+- ketikan perintah { composer create-project laravel/laravel="12.*" . }
+
+4- Setting Workspace VS Code
+- install library php-intelephense package 
+- Install library laravel blade snippets package 
+
+5- Menjalankan laravel
+- masuk terminal VS Code klik menu Terminal->New Terminal 
+- ketikan perintah "php artisan serve" tekan enter 
+- kemudian akses dibrowser melalui http://localhost:8000
+
+6- Folder dan File yang akan paling banyak diakses
+- routes -> folder yang berisi file dimana kita akan membuat routes 
+- resources -> folder yang menampung folder {css, js dan views} dimana kode tampilan aplikasi dan library disimpan 
+- app -> folder yang menampung file kode untuk controllers, models and providers 
+
+7- Mengenal Routes 
+- masuk ke folder routes->web.php 
+- tulis kode function berikut: 
+	Route::get('/selamat-datang', function(){
+    		return ("Halo SWU");
+	});
+- kemudian akses dibrowser melalui http://localhost:8000/selamat-datang
+
+8- Mengenal Blade Template 
+- masuk ke folder resources->views 
+- buat folder baru bernama movie
+- buat file baru dengan nama movie.blade.php
+- akses file template yang sudah disediakan di link: https://github.com/ian888888-git/skpi_laravel/blob/main/movie_view_blade.txt
+- copy dan paste kode file templatenya didalam file movie.blade.php 
+
+9-Membuat Routing ke movie.blade.php
+- masuk ke folder routes
+- buka file web.php
+- kemudian tuliskan function berikut: 
+	Route::get('/movie', function(){
+    		return view('movie.movie');
+	});
+
+10- Akses Template Movie melalui controller 
+- tambahkan terminal baru pada VS Code anda  
+- kemudian pada terminal ketikan perintah "php artisan make:controller MovieController" --resource 
+- Akses dan buka file controller pada "\app\Http\Controllers\MovieController.php"
+- buat function index dengan mengetikan kode berikut: 
+    function index(){
+        return view('movie.movie');
+    }
+
+- Modifikasi route yang mengarah ke template view movie dengan membuka file "\routes\web.php"
+  ganti function movie dari kode: 
+	Route::get('/movie', function(){
+    		return view('movie.movie');
+	});
+
+  menjadi kode: 
+	Route::get('/movie', [MovieController::class, 'index'])->name('movie.index');
+
+11- Setup Database 
+- pastikan mysql pada xampp anda sudah berjalan
+- setting koneksi datase dengan mengkonfigurasi file .env dengan mengatifkan (uncomment) kode: 
+	DB_CONNECTION=mysql
+	DB_HOST=127.0.0.1
+	DB_PORT=3306
+	DB_DATABASE=moviedb
+	DB_USERNAME=root
+	DB_PASSWORD=
+- akses ke http://localhost/phpmyadmin
+- buat database "moviedb" 
+ 
+12- Laravel Migration 
+- pada terminal VS Code ketikan perintah "php artisan make:migration create_tm_movie_table"
+- edit file "xxxxxx_create_tm_movie_table.php" yang berada dalam folder "/database/migrations/" dengan kode berikut: 
+    public function up(): void
+    {
+        Schema::create('tm_movie', function (Blueprint $table) {
+            $table->id();
+            $table->string('title', 200);
+            $table->string('director', 100);
+            $table->year('yor');
+            $table->timestamps();
+        });
+    } 
+- execute command "php artisan migrate" on terminal 
+
+13- Seeder 
+- pada terminal jalankan perintah "php artisan make:seeder MoviesSeeder" 
+- edit file "MoviesSeeder.php" pada folder "/database/seeders/" 
+- buat array data dengan contoh kode berikut:
+  $movie = [
+            [
+                'title' => 'Death Note',
+                'director' => 'Murayama Yoshiki',
+                'yor' => '2023',
+                'created_at' => now(),
+                'updated_at' => now()
+            ],
+            [
+                'title' => 'High & Low the Worst',
+                'director' => 'Murayama Yoshiki',
+                'yor' => '2022',
+                'created_at' => now(),
+                'updated_at' => now()
+            ]
+        ];
+	DB::table('tm_movie')->insert($movie);
+
+- Pastikan class "use Illuminate\Support\Facades\DB;" telah terimport 
+- jalankan perintah "php artisan db:seed --class=MoviesSeeder" pada terminal

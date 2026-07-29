@@ -1,0 +1,191 @@
+1- Membuat Model 
+- jalankan perintah php artisan make:model MoviesModel pada terminal
+
+2- Menampikan Data Ke movie.blade.php
+- edit file model pada folder "/App/Models/" menggunakan kode:
+    protected $table = 'tm_movie';
+    protected $fillable = ['title', 'director', 'yor'];
+- Buka file MovieController dan edit index function udengan kode: 
+        $movies = MoviesModel::all();
+        return view('movie.movie', compact('movies'));
+- pastikan class "use App\Models\MoviesModel;" telah terimport
+- open the file movie.blade.php on folder "\resources\views\movie\" 
+- cari tag comment "<!-- Dummy Data 2 -->"
+- kemudian hapus tag dummy data 2 dari <tr> sampai dengan </tr> 
+- sisakan bagian kode "<!-- Dummy Data 1 -->"
+- dibawah teks "<!-- Dummy Data 1 -->" persis rubah kode berikut: 
+	 <!-- Dummy Data 1 -->
+                    <tr>
+                        <td>1</td>
+                        <td>Inception</td>
+                        <td>Christopher Nolan</td>
+                        <td>2010</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </td>
+                    </tr>
+  		
+		MENJADI 
+	 	<!-- Dummy Data 1 -->
+                @foreach ($movies as $item)   
+		<tr>
+                        <td>{{ $loop->iteration }}</td>
+                        <td>{{ $item->title }}</td>
+                        <td>{{ $item->director }}</td>
+                        <td>{{ $item->yor }}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </td>
+                </tr>
+		@endforeach
+
+
+3- Saving Data 
+- Buka file "\routes\web.php" dan buat function menggunakan method post berikut:
+	Route::post('/movie', [MovieController::class, 'store'])->name('movie.store');
+
+- open movie.blade.php and edit following: 
+	FROM: 
+		<form action="" method="post">
+	TOBE: 
+		<form action="{{ route('movie.store') }}" method="post">
+		@csrf
+
+- buka file MovieController dan modifikasi function store menjadi seperti berikut: 
+public function store(Request $request)
+    {
+        $validated = request()->validate([
+           'title' => 'required|min:3',
+           'director' => 'required|min:3',
+           'yor' => 'required'
+        ]);
+        MoviesModel::create($validated);
+	return redirect()->route('movie.index')->with('success', 'Data berhasil disimpan');
+    }
+
+- Sekarang coba melakukan aksi input data melalui form input dibrowser
+- buka file view movie.blade.php tuliskan kode beirkut dibawah "<h1 class="text-center">Daftar Movie</h1>":
+ 	@if (session('success'))
+            <div class="alert alert-success alert-dismissable fade-show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss='alert' aria-label="Close">
+
+                </button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+8- Update Data
+- Buka file "\routes\web.php" dan tambahkan kode route berikut: 
+Route::get('/movie/{id}/load-by-id', [MovieController::class, 'load_by_id'])->name('movie.load_by_id');
+
+- Buka file MovieController dan ketikan kode function berikut: 
+    public function load_by_id(string $id)
+    {
+        
+    }
+
+- buka file movie.blade.php dan ganti kode berikut:
+	FROM: 
+		"<i class="fas fa-edit"></i> Edit"
+	TOBE:
+		<a href="{{ route('movie.load_by_id', ['id'=>$item->id]) }}">
+			"<i class="fas fa-edit"></i> Edit"
+		</a>
+- Coba jalankan dan lihat apa yang terjadi 
+- Buka file "\routes\web.php" dan tambahkan kode berikut:
+  Route::put('/movie/{id}/update', [MovieController::class, 'update'])->name('movie.update');
+
+- buka file MovieController dan modifikasi kode function berikut: 
+    public function load_by_id(string $id)
+    {
+        $movies = MoviesModel::all();
+        $movieDetail = MoviesModel::findOrFail($id);
+        return view('movie.movie', compact('movies', 'movieDetail'));
+    }
+
+- Buka file movie.blade.php ganti header Form:
+	DARI 
+		<h3Tambah Data Movie</h3>
+	MENJADI:
+		<h3>{{ isset($movieDetail)? 'Edit Data Movie' : 'Tambah Data Movie' }}</h3>
+- Modifkasi action form movie.blade.php mengikuti: 
+	DARI:
+		<form action="{{ route('movie.store') }}" method="post">
+		@csrf
+	MENJADI: 
+		<form action="{{ isset($movieDetail)? route('movie.update', ['id'=>$movieDetail->id]) : route('movie.store') }}" method="post">
+		@csrf
+                @if (isset($movieDetail))
+                    @method('put')
+                @endif
+
+- tambahkan kode berikut disetiap textbox dan jangan lupa sesuaikan dengan name nya:
+  value="{{ old('title', $movieDetail->title??'')}}" 
+
+
+- Modifikasi function update on MovieController menggunakan kode berikut:
+ 	public function update(Request $request, string $id)
+    	{
+         	$validated = request()->validate([
+           		'title' => 'required|min:3',
+           		'director' => 'required|min:3',
+           		'yor' => 'required'
+        	]);
+        	MoviesModel::where('id', $id)->update($validated);
+        	return redirect()->route('movie.index')->with('success', 'Data berhasil diubah');
+    	}
+
+9- Delete Data 
+- Buka file MovieController dan modifikasi kode function delete berikut: 
+	DARI: 
+	public function delete(string $id)
+    	{
+	
+	}
+
+	MENJADI:
+	public function delete(string $id)
+    	{
+        	$movieDetail = MoviesModel::findOrFail($id);
+        	$movieDetail->delete();
+        	return redirect()->route('movie.index')->with('success', 'Data berhasil dihapus');
+    	}
+	
+
+- Buka file "\routes\web.php" tambahkan kode route baru berikut:
+  Route::delete('/movie/{id}/delete', [MovieController::class, 'delete'])->name('movie.delete');
+
+- modifikasi movie.blade.php following: 
+	FROM:
+		<button class="btn btn-sm btn-danger">
+            		<i class="fas fa-trash-alt"></i> Hapus
+                </button>  
+	TOBE:
+		<form action="{{ route('movie.delete', ['id'=>$item->id])}}" method="post" class="d-inline">
+                	@csrf
+                        @method('delete')
+                        <button class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash-alt"></i> Hapus
+                        </button>  
+                </form>
+
