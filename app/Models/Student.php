@@ -5,10 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class MoviesModel extends Model
+class Student extends Model
 {
     use HasFactory;
 
-    protected $table = 'tm_movie';
-    protected $fillable = ['title', 'director', 'yor'];
+    protected $fillable = ['nim', 'nama', 'email', 'jurusan'];
 }

@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tm_movie', function (Blueprint $table) {
+        Schema::create('students', function (Blueprint $table) {
             $table->id();
-            $table->string('title', 200);
-            $table->string('director', 100);
-            $table->year('yor');
+            $table->string('nim', 20)->unique();
+            $table->string('nama', 100);
+            $table->string('email', 100)->unique();
+            $table->string('jurusan', 100);
             $table->timestamps();
         });
     }
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tm_movie');
+        Schema::dropIfExists('students');
     }
 };

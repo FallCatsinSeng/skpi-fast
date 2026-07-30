@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Movie</title>
+    <title>Data Mahasiswa</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome untuk ikon -->
@@ -27,7 +27,7 @@
 </head>
 <body>
     <div class="container mt-5">
-        <h1 class="text-center">Daftar Movie</h1>
+        <h1 class="text-center">Daftar Mahasiswa</h1>
 
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -46,28 +46,31 @@
             </div>
         @endif
 
-        <!-- ROW ATAS: Form Tambah Data Movie -->
+        <!-- ROW ATAS: Form Tambah Data -->
         <div class="p-4 bg-light rounded shadow-sm mb-5">
-            <h3 class="mb-3">{{ isset($movieDetail) ? 'Edit Data Movie' : 'Tambah Data Movie' }}</h3>
-            <form action="{{ isset($movieDetail) ? route('movie.update', ['id'=>$movieDetail->id]) : route('movie.store') }}" method="post">
+            <h3 class="mb-3">{{ isset($studentDetail) ? 'Edit Data Mahasiswa' : 'Tambah Data Mahasiswa' }}</h3>
+            <form action="{{ isset($studentDetail) ? route('student.update', ['id'=>$studentDetail->id]) : route('student.store') }}" method="post">
                 @csrf
-                @if (isset($movieDetail))
+                @if (isset($studentDetail))
                     @method('put')
                 @endif
                 
-                <!-- Input Text dalam 1 Row (70% - 20% - 10%) -->
-                <div class="d-flex gap-2 mb-3">
-                    <div style="width: 70%;">
-                        <label for="title" class="form-label fw-bold">Title</label>
-                        <input type="text" class="form-control" id="title" name="title" value="{{ old('title', $movieDetail->title ?? '') }}" placeholder="Judul film" required>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label for="nim" class="form-label fw-bold">NIM</label>
+                        <input type="text" class="form-control" id="nim" name="nim" value="{{ old('nim', $studentDetail->nim ?? '') }}" placeholder="Nomor Induk Mahasiswa" required>
                     </div>
-                    <div style="width: 20%;">
-                        <label for="director" class="form-label fw-bold">Director</label>
-                        <input type="text" class="form-control" id="director" name="director" value="{{ old('director', $movieDetail->director ?? '') }}" placeholder="Nama sutradara" required>
+                    <div class="col-md-4">
+                        <label for="nama" class="form-label fw-bold">Nama</label>
+                        <input type="text" class="form-control" id="nama" name="nama" value="{{ old('nama', $studentDetail->nama ?? '') }}" placeholder="Nama Lengkap" required>
                     </div>
-                    <div style="width: 10%;">
-                        <label for="yor" class="form-label fw-bold">YOR</label>
-                        <input type="number" class="form-control" id="yor" name="yor" value="{{ old('yor', $movieDetail->yor ?? '') }}" min="1900" max="2099" placeholder="Tahun" required>
+                    <div class="col-md-3">
+                        <label for="email" class="form-label fw-bold">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ old('email', $studentDetail->email ?? '') }}" placeholder="Email" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="jurusan" class="form-label fw-bold">Jurusan</label>
+                        <input type="text" class="form-control" id="jurusan" name="jurusan" value="{{ old('jurusan', $studentDetail->jurusan ?? '') }}" placeholder="Jurusan" required>
                     </div>
                 </div>
 
@@ -77,30 +80,32 @@
             </form>
         </div>
 
-        <!-- ROW BAWAH: Grid Data Movie -->
+        <!-- ROW BAWAH: Grid Data -->
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead class="table-dark">
                     <tr>
                         <th style="width: 50px;">No</th>
-                        <th>Title</th>
-                        <th>Director</th>
-                        <th>YOR</th>
+                        <th>NIM</th>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>Jurusan</th>
                         <th style="width: 150px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($movies as $item)   
+                    @foreach ($students as $item)   
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td>{{ $item->title }}</td>
-                        <td>{{ $item->director }}</td>
-                        <td>{{ $item->yor }}</td>
+                        <td>{{ $item->nim }}</td>
+                        <td>{{ $item->nama }}</td>
+                        <td>{{ $item->email }}</td>
+                        <td>{{ $item->jurusan }}</td>
                         <td class="action-buttons">
-                            <a href="{{ route('movie.load_by_id', ['id' => $item->id]) }}" class="btn btn-sm btn-warning">
+                            <a href="{{ route('student.load_by_id', ['id' => $item->id]) }}" class="btn btn-sm btn-warning">
                                 <i class="fas fa-edit"></i> Edit
                             </a>
-                            <form action="{{ route('movie.delete', ['id' => $item->id]) }}" method="post" class="d-inline">
+                            <form action="{{ route('student.delete', ['id' => $item->id]) }}" method="post" class="d-inline">
                                 @csrf
                                 @method('delete')
                                 <button class="btn btn-sm btn-danger">
